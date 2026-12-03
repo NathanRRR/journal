@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { NextFunction, Request, Response } from 'express';
 import { env } from '../config/env.js';
 import { sendApiError } from '../lib/api-errors.js';
+import { SSO_HEADER, ssoUser } from '../lib/sso.js';
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const SESSION_COOKIE_NAME = 'journal_admin_session';
@@ -96,6 +97,19 @@ export function clearAdminSession(response: Response): void {
 }
 
 export function requireAdminAuth(request: Request, response: Response, next: NextFunction): void {
+  if (env.authMode === 'sso') {
+    if (!ssoUser(request.header(SSO_HEADER), env.ssoAllowedUsers)) {
+      sendApiError(response, 401, {
+        error: 'UNAUTHORIZED',
+        message: 'Connexion SSO requise.',
+        hint: 'Recharger la page pour se reconnecter via auth.rivierenathan.fr.',
+      });
+      return;
+    }
+    next();
+    return;
+  }
+
   const authHeader = request.header('authorization');
   const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : '';
   const cookieToken = (request as Request & { cookies?: Record<string, string> }).cookies?.[SESSION_COOKIE_NAME] ?? '';

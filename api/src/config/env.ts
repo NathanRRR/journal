@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { z } from 'zod';
+import { DEFAULT_SSO_LOGOUT_URL, parseAllowedUsers } from '../lib/sso.js';
 
 dotenv.config();
 
@@ -12,6 +13,10 @@ const envSchema = z.object({
   JOURNAL_ADMIN_PASSWORD: z.string().min(8),
   JOURNAL_AUTH_SECRET: z.string().min(16),
   COOKIE_DOMAIN: z.string().optional(),
+  // 'sso': trust the Remote-User header set by nginx/Authelia (see lib/sso.ts); default: local password.
+  AUTH_MODE: z.enum(['password', 'sso']).default('password'),
+  SSO_ALLOWED_USERS: z.string().optional(),
+  SSO_LOGOUT_URL: z.string().url().default(DEFAULT_SSO_LOGOUT_URL),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
@@ -34,4 +39,7 @@ export const env = {
   adminPassword: parsedEnv.data.JOURNAL_ADMIN_PASSWORD,
   authSecret: parsedEnv.data.JOURNAL_AUTH_SECRET,
   cookieDomain: parsedEnv.data.COOKIE_DOMAIN?.trim() || undefined,
+  authMode: parsedEnv.data.AUTH_MODE,
+  ssoAllowedUsers: parseAllowedUsers(parsedEnv.data.SSO_ALLOWED_USERS),
+  ssoLogoutUrl: parsedEnv.data.SSO_LOGOUT_URL,
 };

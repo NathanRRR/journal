@@ -606,7 +606,12 @@ export default function App() {
 
   async function handleLogoutClick() {
     try {
-      await apiRequest('/auth/logout', { method: 'POST' });
+      const { payload } = await apiRequest('/auth/logout', { method: 'POST' });
+      // SSO mode: the session lives in Authelia, log out there (closes every app).
+      if (typeof payload.redirectUrl === 'string') {
+        window.location.assign(payload.redirectUrl);
+        return;
+      }
     } catch {
       // Keep local logout behavior even if API logout fails.
     }

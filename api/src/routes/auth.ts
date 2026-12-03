@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { env } from '../config/env.js';
 import { z } from 'zod';
 import { sendApiError } from '../lib/api-errors.js';
 import { clearAdminSession, issueAdminSession, requireAdminAuth } from '../middleware/auth.js';
@@ -11,6 +12,14 @@ const loginSchema = z.object({
 export const authRouter = Router();
 
 authRouter.post('/auth/login', (request, response) => {
+  if (env.authMode === 'sso') {
+    sendApiError(response, 409, {
+      error: 'SSO_ENABLED',
+      message: 'Connexion par mot de passe desactivee : utiliser le SSO.',
+    });
+    return;
+  }
+
   const blockStatus = getLoginBlockStatus(request);
   if (blockStatus.blocked) {
     sendApiError(response, 429, {
@@ -59,7 +68,8 @@ authRouter.post('/auth/login', (request, response) => {
 
 authRouter.post('/auth/logout', (_request, response) => {
   clearAdminSession(response);
-  response.json({ ok: true });
+  // In SSO mode the real session lives in Authelia: the client must go there to log out of every app.
+  response.json(env.authMode === 'sso' ? { ok: true, redirectUrl: env.ssoLogoutUrl } : { ok: true });
 });
 
 authRouter.get('/auth/session', requireAdminAuth, (_request, response) => {
