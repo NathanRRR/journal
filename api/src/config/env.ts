@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 import { z } from 'zod';
 import { DEFAULT_SSO_LOGOUT_URL, parseAllowedUsers } from '../lib/sso.js';
 
-dotenv.config();
+dotenv.config({ quiet: true });
 
 const envSchema = z.object({
   API_PORT: z.coerce.number().int().positive().default(4300),

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { parseDatabaseUrl } from './lib/mariadb.mjs';
 
-loadDotenv();
+loadDotenv({ quiet: true });
 
 const currentFile = fileURLToPath(import.meta.url);
 const rootDir = path.resolve(path.dirname(currentFile), '..');
