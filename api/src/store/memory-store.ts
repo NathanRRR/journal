@@ -1,4 +1,4 @@
-import type { JournalEntry as PrismaJournalEntry } from '@prisma/client';
+import type { JournalEntry as PrismaJournalEntry } from '../generated/prisma/client.js';
 import { unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { prisma } from '../lib/prisma.js';

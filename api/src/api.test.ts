@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process';
 import request from 'supertest';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from './lib/prisma.js';
 
 const currentFile = fileURLToPath(import.meta.url);
 const rootDir = path.resolve(path.dirname(currentFile), '..');
@@ -31,7 +31,7 @@ beforeAll(async () => {
   // The target database must already exist; `migrate deploy` only creates the schema.
   execSync('npx prisma migrate deploy', { cwd: rootDir, env: process.env, stdio: 'inherit' });
 
-  const prisma = new PrismaClient();
+  const prisma = createPrismaClient();
   await prisma.journalEntry.deleteMany();
   await prisma.$disconnect();
 
