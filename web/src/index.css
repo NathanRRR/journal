@@ -1,15 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap')
+layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-ink-800: #2b1840;
+  --color-ink-900: #1d0f2a;
+  --color-ink-950: #120819;
+
+  --color-paper: rgb(var(--paper-rgb));
+  --color-accent: rgb(var(--accent-rgb));
+  --color-accentSoft: rgb(var(--accent-soft-rgb));
+
+  --shadow-manuscript: 0 24px 80px rgba(20, 8, 34, 0.45);
+
+  --background-image-paper-noise:
+    radial-gradient(
+      circle at top left,
+      rgba(230, 214, 255, 0.2),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      rgba(192, 132, 252, 0.22),
+      transparent 34%
+    );
+
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 :root {
   color-scheme: dark;
 
-  --color-paper: 247 242 255;
-  --color-accent: 192 132 252;
-  --color-accent-soft: 221 214 254;
+  --paper-rgb: 247 242 255;
+  --accent-rgb: 192 132 252;
+  --accent-soft-rgb: 221 214 254;
 
   --panel-bg: rgba(255, 255, 255, 0.05);
   --panel-border: rgba(255, 255, 255, 0.1);
@@ -47,9 +93,9 @@
 :root[data-theme='light'] {
   color-scheme: light;
 
-  --color-paper: 43 24 64;
-  --color-accent: 147 51 234;
-  --color-accent-soft: 91 33 182;
+  --paper-rgb: 43 24 64;
+  --accent-rgb: 147 51 234;
+  --accent-soft-rgb: 91 33 182;
 
   --panel-bg: rgba(43, 24, 64, 0.04);
   --panel-border: rgba(43, 24, 64, 0.12);
@@ -84,36 +130,6 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.1 0 0 0 0 0.02 0 0 0 0 0.16 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-html {
-  scroll-behavior: smooth;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(var(--color-accent) / 0.4) transparent;
-}
-
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background-color: rgb(var(--color-accent) / 0.35);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(var(--color-accent) / 0.55);
-}
-
-:focus-visible {
-  outline: 2px solid rgb(var(--color-accent));
-  outline-offset: 2px;
-}
 
 @keyframes theme-icon-in {
   from {
@@ -131,30 +147,85 @@ html {
   animation: theme-icon-in 0.35s ease;
 }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
-  color: rgb(var(--color-paper));
-  background-image: var(--grain), var(--body-gradient);
-  background-repeat: repeat, no-repeat;
-  background-size: 140px 140px, cover;
-  background-position: 0 0, center;
-  background-attachment: fixed, fixed;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
 .app-shell {
   background-image: var(--shell-gradient);
   box-shadow: var(--shell-shadow);
   transition: box-shadow 0.2s ease;
 }
 
-* {
-  box-sizing: border-box;
-}
+/*
+  Tailwind 4 uses native cascade layers: unlayered rules would beat every
+  utility class (text-sm, font-medium...). Element-level base styles therefore
+  live in the base layer, as they effectively did with Tailwind 3.
+*/
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--accent-rgb) / 0.4) transparent;
+  }
 
-button,
-input {
-  font: inherit;
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: rgb(var(--accent-rgb) / 0.35);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(var(--accent-rgb) / 0.55);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-rgb));
+    outline-offset: 2px;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    font-family: 'Source Sans 3', 'Segoe UI', system-ui, sans-serif;
+    color: rgb(var(--paper-rgb));
+    background-image: var(--grain), var(--body-gradient);
+    background-repeat: repeat, no-repeat;
+    background-size: 140px 140px, cover;
+    background-position: 0 0, center;
+    background-attachment: fixed, fixed;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+
+  /* Tailwind 3 defaults kept on purpose (v4 changed them). */
+  input::placeholder,
+  textarea::placeholder {
+    color: #9ca3af;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Tailwind 4's preflight resets the native "Choose file" button; v3 did not. */
+  input[type='file']::file-selector-button {
+    all: revert;
+    font: inherit;
+  }
 }
