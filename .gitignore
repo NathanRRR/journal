@@ -10,3 +10,4 @@ deploy.md
 CLAUDE.md
 local_debug
 .claude
+*.tsbuildinfo
